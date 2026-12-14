@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090a0c" />
+  <title>Sania Firdous — AI Creative Director</title>
+  <meta name="description" content="AI UGC, performance ad creative, automation and editing by Sania Firdous." />
+  <style>
+    :root { --ink:#100b09; --paper:#fff4ea; --acid:#ff6a2d; --orange:#ffbb65; --line:rgba(255,244,234,.18); --muted:#bdaea5; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; background:var(--ink); }
+    body { margin:0; overflow-x:hidden; background:radial-gradient(circle at 80% 12%,#3d1108 0,transparent 26%),radial-gradient(circle at 12% 62%,#27100d 0,transparent 29%),var(--ink); color:var(--paper); font-family:Arial, Helvetica, sans-serif; cursor:none; }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; }
+    ::selection { background:var(--acid); color:#101204; }
+    .grain { pointer-events:none; position:fixed; z-index:99; inset:0; opacity:.055; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); }
+    .cursor { position:fixed; z-index:200; width:14px; height:14px; border-radius:50%; pointer-events:none; background:var(--acid); mix-blend-mode:difference; transform:translate(-50%,-50%); transition:width .18s,height .18s,background .18s; }
+    .cursor.big { width:58px; height:58px; background:var(--paper); }
+    .scroll-line { position:fixed; top:0; left:0; height:3px; width:0; z-index:202; background:var(--acid); }
+    .loader { position:fixed; inset:0; z-index:300; display:grid; place-items:center; overflow:hidden; background:radial-gradient(circle at 50% 38%,#4b160b,transparent 43%),var(--ink); transition:transform .9s cubic-bezier(.76,0,.24,1); }
+    .loader.done { transform:translateY(-100%); }
+    .portal { position:relative; width:min(72vw,500px); aspect-ratio:.82; display:grid; place-items:center; overflow:hidden; border:1px solid rgba(255,244,234,.55); background:#1b0a05; color:var(--paper); cursor:pointer; }
+    .portal::before,.portal::after { content:""; position:absolute; top:0; bottom:0; width:50%; background:linear-gradient(125deg,#4e180a,#190604 56%,#6b250e); transition:transform .8s cubic-bezier(.76,0,.24,1); box-shadow:inset 0 0 0 1px rgba(255,211,166,.2); }
+    .portal::before { left:0; transform-origin:left; }.portal::after { right:0; transform-origin:right; }
+    .portal:hover::before { transform:perspective(700px) rotateY(-19deg); }.portal:hover::after { transform:perspective(700px) rotateY(19deg); }
+    .portal-content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center; mix-blend-mode:screen; }
+    .portal-content small { font-size:10px; font-weight:800; letter-spacing:.16em; }.portal-content strong { max-width:260px; font-size:clamp(2.3rem,6vw,4.8rem); line-height:.8; letter-spacing:-.09em; text-transform:uppercase; }.portal-content em { color:var(--acid); font-style:normal; font-size:11px; font-weight:800; letter-spacing:.13em; }
+    .loader.ready .portal::before { transform:translateX(-3%); }.loader.ready .portal::after { transform:translateX(3%); }
+    .loader.done .portal::before { transform:translateX(-105%); }.loader.done .portal::after { transform:translateX(105%); }
+    .nav { position:fixed; z-index:100; top:0; display:flex; width:100%; justify-content:space-between; align-items:center; padding:22px 3vw; font-size:11px; font-weight:800; letter-spacing:.12em; mix-blend-mode:difference; }
+    .brand { display:flex; align-items:center; gap:9px; }
+    .brand-dot { width:9px; height:9px; border-radius:50%; background:var(--acid); box-shadow:0 0 18px var(--acid); }
+    .nav-links { display:flex; gap:25px; }
+    .nav-links a:hover { color:var(--acid); }
+    .hero { min-height:100svh; position:relative; padding:16vh 3vw 4vh; display:flex; flex-direction:column; justify-content:space-between; isolation:isolate; }
+    .hero-grid { position:absolute; inset:0; opacity:.42; z-index:-2; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:7vw 7vw; mask-image:linear-gradient(to bottom,black,transparent 86%); }
+    .orb { position:absolute; z-index:-1; right:8vw; top:15vh; width:min(54vw,690px); aspect-ratio:1; border-radius:50%; background:conic-gradient(from 20deg,var(--acid),#ffc66a,#c93518,#64150a,var(--orange),var(--acid)); filter:saturate(1.18); box-shadow:inset 30px 30px 80px rgba(255,255,255,.36), inset -42px -42px 90px rgba(0,0,0,.5), 0 0 120px rgba(255,106,45,.22); transform:perspective(900px) rotateX(var(--orb-y,0deg)) rotateY(var(--orb-x,0deg)); transition:transform .18s linear; animation:spin 18s linear infinite; }
+    .orb::after { content:""; position:absolute; inset:2%; border-radius:inherit; border:1px solid rgba(255,255,255,.35); background:repeating-linear-gradient(110deg,transparent 0 24px,rgba(255,255,255,.15) 25px 26px); mix-blend-mode:overlay; }
+    @keyframes spin { to { rotate:360deg; } }
+    .eyebrow { display:flex; align-items:center; gap:9px; color:var(--acid); font-size:11px; font-weight:800; letter-spacing:.15em; }
+    .eyebrow i { display:inline-block; width:7px; height:7px; background:currentColor; border-radius:50%; animation:pulse 1s infinite alternate; }
+    @keyframes pulse { to { transform:scale(1.8); opacity:.3; } }
+    h1 { max-width:1100px; margin:28px 0 0; font-weight:900; font-size:clamp(4.7rem,12.5vw,13.5rem); letter-spacing:-.105em; line-height:.76; text-transform:uppercase; }
+    h1 .stroke { color:transparent; -webkit-text-stroke:1.5px var(--paper); }
+    .hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; }
+    .hero-copy { max-width:345px; color:#d1d0cc; font-size:15px; line-height:1.42; }
+    .circle-link { width:142px; height:142px; display:grid; place-items:center; flex:none; border:1px solid var(--paper); border-radius:50%; text-align:center; font-size:11px; font-weight:800; line-height:1.2; transition:background .25s,color .25s,transform .25s; }
+    .circle-link:hover { background:var(--acid); color:#250e05; transform:rotate(-10deg) scale(1.08); }
+    .ticker { overflow:hidden; border-top:1px solid var(--line); border-bottom:1px solid var(--line); white-space:nowrap; padding:14px 0; background:var(--acid); color:#250e05; }
+    .ticker-inner { display:inline-block; animation:marquee 26s linear infinite; font-size:13px; font-weight:900; letter-spacing:.04em; }
+    @keyframes marquee { to { transform:translateX(-50%); } }
+    .section { position:relative; padding:130px 3vw; }
+    .section-label { display:flex; justify-content:space-between; margin-bottom:45px; padding-bottom:13px; border-bottom:1px solid var(--line); color:var(--acid); font-size:11px; font-weight:800; letter-spacing:.12em; }
+    .statement { padding:160px 3vw; background:var(--paper); color:#111; }
+    .statement h2 { max-width:1140px; margin:0; font-size:clamp(2.7rem,6.8vw,8rem); letter-spacing:-.08em; line-height:.86; text-transform:uppercase; }
+    .statement h2 em { color:var(--orange); font-style:normal; }
+    .statement-footer { display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:65px; }
+    .statement-footer p { max-width:420px; margin:0; font-size:16px; line-height:1.4; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:8px 11px; border-radius:999px; border:1px solid currentColor; font-size:10px; font-weight:800; letter-spacing:.1em; }
+    .work-intro { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:end; }
+    .work-intro h2 { margin:0; max-width:900px; font-size:clamp(3rem,7.8vw,8rem); letter-spacing:-.1em; line-height:.78; text-transform:uppercase; }
+    .work-intro p { max-width:300px; margin:0 0 5px; color:var(--muted); line-height:1.45; }
+    .projects { display:flex; flex-direction:column; gap:11vh; margin-top:60px; }
+    .projects { counter-reset:chapters; }
+    .project { counter-increment:chapters; position:relative; overflow:hidden; width:min(81vw,1080px); min-height:min(76vh,720px); align-self:flex-start; border-radius:5px; background:#18191b; cursor:pointer; opacity:.35; transform:perspective(900px) rotateX(4deg) translateY(38px); transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1); }
+    .project.revealed { opacity:1; transform:perspective(900px) rotateX(0) translateY(0); }
+    .project:nth-child(even) { width:min(66vw,800px); align-self:flex-end; }
+    .project:nth-child(3n) { width:min(58vw,690px); }
+    .project::before { content:"CHAPTER / 0" counter(chapters); position:absolute; z-index:3; top:18px; left:18px; padding:8px 10px; background:rgba(20,8,4,.72); border:1px solid rgba(255,244,234,.42); color:var(--paper); font-size:9px; font-weight:800; letter-spacing:.12em; backdrop-filter:blur(8px); }
+    .project:nth-child(3n+2) { border-radius:88px 5px 88px 5px; }
+    .project:nth-child(4n) { border-radius:5px 75px 5px 75px; }
+    .project video { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .4s; }
+    .project::after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 58%); }
+    .project:hover video { transform:scale(1.09); filter:contrast(1.1) saturate(1.15); }
+    .project-meta { position:absolute; z-index:1; bottom:0; left:0; width:100%; padding:21px; display:flex; justify-content:space-between; align-items:end; }
+    .project-meta strong { font-size:18px; letter-spacing:-.04em; }
+    .project-meta span { color:var(--acid); font-size:10px; font-weight:800; letter-spacing:.1em; text-align:right; }
+    .project .play { position:absolute; z-index:2; top:18px; right:18px; display:grid; place-items:center; width:43px; height:43px; border:1px solid rgba(255,255,255,.65); border-radius:50%; opacity:0; transform:scale(.7); transition:.35s; }
+    .project:hover .play { opacity:1; transform:scale(1); }
+    .skills { background:#111315; }
+    .skills-top { display:grid; grid-template-columns:1fr 1fr; gap:50px; }
+    .skills h2 { max-width:700px; margin:0; font-size:clamp(3rem,7.5vw,7rem); letter-spacing:-.09em; line-height:.79; text-transform:uppercase; }
+    .skills-top p { max-width:390px; color:var(--muted); align-self:end; line-height:1.5; }
+    .skill-list { margin-top:75px; }
+    .skill { display:grid; grid-template-columns:80px 1fr 100px; gap:20px; padding:21px 0; border-top:1px solid var(--line); align-items:center; cursor:pointer; transition:padding .35s,color .35s; }
+    .skill:hover { color:var(--acid); padding-left:2vw; }
+    .skill:last-child { border-bottom:1px solid var(--line); }
+    .skill-detail { max-height:0; overflow:hidden; padding-left:100px; color:var(--muted); font-size:14px; line-height:1.45; transition:max-height .45s ease,padding .45s ease; }
+    .skill.open + .skill-detail { max-height:110px; padding:0 0 23px 100px; }
+    .skill-num,.skill-sub { font-size:11px; font-weight:800; letter-spacing:.1em; color:var(--muted); }
+    .skill-name { font-size:clamp(1.8rem,4vw,4rem); font-weight:800; letter-spacing:-.07em; }
+    .system { overflow:hidden; }
+    .system h2 { max-width:1000px; margin:0 0 70px; font-size:clamp(3rem,7vw,7rem); letter-spacing:-.09em; line-height:.8; text-transform:uppercase; }
+    .system-grid { display:grid; grid-template-columns:repeat(4,1fr); border-left:1px solid var(--line); }
+    .system-card { min-height:280px; padding:20px; border:1px solid var(--line); border-left:0; display:flex; flex-direction:column; justify-content:space-between; background:linear-gradient(135deg,transparent,rgba(255,255,255,.025)); transition:background .3s,transform .3s; }
+    .system-card { cursor:pointer; }
+    .system-card:hover,.system-card.active { background:var(--acid); color:#250e05; transform:translateY(-12px); }
+    .system-card b { display:block; font-size:clamp(1.8rem,3vw,3.4rem); line-height:.85; letter-spacing:-.07em; }
+    .system-card p { max-width:230px; margin:0; color:var(--muted); font-size:13px; line-height:1.4; }
+    .system-card:hover p { color:#27291d; }
+    .closing { min-height:88svh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; background:var(--acid); color:#250e05; padding:60px 3vw; position:relative; overflow:hidden; }
+    .closing::before { content:""; position:absolute; width:70vw; height:70vw; border:1px solid rgba(0,0,0,.2); border-radius:50%; transform:translate(-40%,-55%); }
+    .closing h2 { position:relative; max-width:1130px; margin:14px 0 32px; font-size:clamp(3.5rem,10vw,11rem); letter-spacing:-.11em; line-height:.73; text-transform:uppercase; }
+    .email { position:relative; display:inline-block; border-bottom:3px solid currentColor; padding-bottom:3px; font-size:clamp(1.4rem,3vw,3rem); font-weight:800; letter-spacing:-.07em; }
+    .footer { display:flex; justify-content:space-between; gap:30px; padding:21px 3vw; background:#250e05; color:#ffd9c4; font-size:10px; font-weight:800; letter-spacing:.08em; }
+    .modal { position:fixed; z-index:250; inset:0; display:none; place-items:center; padding:4vw; background:rgba(0,0,0,.86); backdrop-filter:blur(10px); }
+    .modal.open { display:grid; }
+    .modal video { width:min(86vw,430px); max-height:88svh; background:#000; border-radius:6px; box-shadow:0 30px 80px rgba(0,0,0,.65); }
+    .modal button { position:absolute; top:22px; right:3vw; border:1px solid var(--paper); background:none; color:var(--paper); width:46px; height:46px; border-radius:50%; cursor:pointer; font-size:18px; }
+    @media (max-width:720px) { body { cursor:auto; }.cursor { display:none; }.nav-links { display:none; }.hero { padding-top:14vh; }.orb { right:-20vw; top:18vh; width:92vw; opacity:.8; }.hero-bottom { align-items:flex-end; }.circle-link { width:105px; height:105px; font-size:9px; }.statement,.section { padding:90px 5vw; }.statement-footer,.work-intro,.skills-top { grid-template-columns:1fr; }.projects { display:flex; gap:24px; margin-top:38px; }.project,.project:nth-child(n) { width:100%; min-height:58vh; align-self:auto; }.project:nth-child(1) { min-height:68vh; }.skills-top { gap:20px; }.skill { grid-template-columns:45px 1fr; }.skill-sub { display:none; }.system-grid { grid-template-columns:1fr 1fr; }.system-card { min-height:220px; }.footer { flex-wrap:wrap; }.project .play { opacity:1; transform:scale(1); } }
+  </style>
+</head>
+<body>
+  <div class="loader"><button class="portal" id="enterPortal" aria-label="Enter Sania Firdous creative studio"><span class="portal-content"><small>CREATIVE STUDIO / LOADING <b id="loadNum">00</b>%</small><strong>Open<br>the<br>door.</strong><em id="portalCue">PLEASE WAIT</em></span></button></div><div class="grain"></div><div class="cursor"></div><div class="scroll-line"></div>
+  <nav class="nav"><a class="brand" href="#top"><span class="brand-dot"></span>SANIA FIRDOUS / CREATIVE LAB</a><div class="nav-links"><a href="#work">WORK</a><a href="#expertise">EXPERTISE</a><a href="#contact">CONTACT</a></div><span>PAKISTAN · WORLDWIDE</span></nav>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid"></div><div class="orb" aria-hidden="true"></div>
+      <div class="eyebrow"><i></i> AVAILABLE FOR SELECT PROJECTS / 2026</div>
+      <h1>Built to<br><span class="stroke">Stop</span> the<br>Scroll.</h1>
+      <div class="hero-bottom"><p class="hero-copy">AI-first creative direction for brands that want to look impossible to ignore. Ads, UGC avatars, automation &amp; edits engineered for attention.</p><a href="#work" class="circle-link magnetic">SEE THE<br>PROOF<br>↓</a></div>
+    </section>
+    <div class="ticker"><div class="ticker-inner">META ADS ✦ AI UGC ✦ CREATIVE DIRECTION ✦ VIDEO EDITING ✦ CONTENT AUTOMATION ✦ META ADS ✦ AI UGC ✦ CREATIVE DIRECTION ✦ VIDEO EDITING ✦ CONTENT AUTOMATION ✦&nbsp;</div></div>
+    <section class="statement"><span class="pill">01 / THE POINT OF VIEW</span><h2>Not just <em>content.</em><br>I build the reason people <em>pause.</em></h2><div class="statement-footer"><p>Your audience does not need another polished ad. It needs a sharp hook, a believable story and an edit that makes action feel natural.</p><p>I combine director thinking with fast AI production—so the creative moves at the same speed as the market.</p></div></section>
+    <section class="section" id="work"><div class="section-label"><span>02 / SELECTED CREATIVE</span><span>CLICK TO PLAY</span></div><div class="work-intro"><h2>Proof,<br>not promises.</h2><p>A selection of vertical creative: product-led hooks, creator-style UGC, food storytelling and direct-response cuts.</p></div>
+      <div class="projects">
+        <article class="project" data-video="assets/01-ekohem-hook.mp4"><video muted loop autoplay playsinline src="assets/01-ekohem-hook.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Ekohem / Hook-First</strong><span>META AD<br>CREATIVE 01</span></div></article>
+        <article class="project" data-video="assets/10-chef-james-a.mp4"><video muted loop autoplay playsinline src="assets/10-chef-james-a.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Chef James / Story</strong><span>FOOD<br>CREATIVE</span></div></article>
+        <article class="project" data-video="assets/03-ekohem-ugc.mp4"><video muted loop autoplay playsinline src="assets/03-ekohem-ugc.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Creator Energy</strong><span>AI UGC<br>STYLE</span></div></article>
+        <article class="project" data-video="assets/06-offer-cut.mp4"><video muted loop autoplay playsinline src="assets/06-offer-cut.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Offer Cut</strong><span>DIRECT<br>RESPONSE</span></div></article>
+        <article class="project" data-video="assets/12-plateful-kitchen.mp4"><video muted loop autoplay playsinline src="assets/12-plateful-kitchen.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Plateful Kitchen</strong><span>BRAND<br>STORY</span></div></article>
+        <article class="project" data-video="assets/02-ekohem-product.mp4"><video muted loop autoplay playsinline src="assets/02-ekohem-product.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Product Demonstration</strong><span>PRODUCT<br>FOCUS</span></div></article>
+        <article class="project" data-video="assets/04-ekohem-variant.mp4"><video muted loop autoplay playsinline src="assets/04-ekohem-variant.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Ekohem / Variant</strong><span>CREATIVE<br>TESTING</span></div></article>
+        <article class="project" data-video="assets/05-social-proof.mp4"><video muted loop autoplay playsinline src="assets/05-social-proof.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Social Proof Cut</strong><span>TRUST<br>BUILDER</span></div></article>
+        <article class="project" data-video="assets/07-fast-cut.mp4"><video muted loop autoplay playsinline src="assets/07-fast-cut.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Velocity Edit</strong><span>FAST<br>HOOK</span></div></article>
+        <article class="project" data-video="assets/08-vertical-story.mp4"><video muted loop autoplay playsinline src="assets/08-vertical-story.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Vertical Narrative</strong><span>STORY<br>FIRST</span></div></article>
+        <article class="project" data-video="assets/09-creator-style.mp4"><video muted loop autoplay playsinline src="assets/09-creator-style.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Creator-Led Style</strong><span>UGC<br>INSPIRED</span></div></article>
+        <article class="project" data-video="assets/11-chef-james-b.mp4"><video muted loop autoplay playsinline src="assets/11-chef-james-b.mp4"></video><div class="play">▶</div><div class="project-meta"><strong>Chef James / Detail</strong><span>FOOD<br>STORY</span></div></article>
+      </div>
+    </section>
+    <section class="section skills" id="expertise"><div class="section-label"><span>03 / WHAT I DIRECT</span><span>CLICK TO EXPAND</span></div><div class="skills-top"><h2>From blank brief to a campaign that moves.</h2><p>One creative partner for the parts that make performance content difficult: the concept, the face, the pace, the volume and the final export.</p></div><div class="skill-list"><div class="skill"><span class="skill-num">01</span><strong class="skill-name">Meta Ad Creative</strong><span class="skill-sub">CONCEPT → CUT</span></div><div class="skill-detail">Performance-first concepts, hooks, script directions and edit variants built for a Meta Ads testing rhythm.</div><div class="skill"><span class="skill-num">02</span><strong class="skill-name">AI UGC &amp; Avatars</strong><span class="skill-sub">SCRIPT → SCREEN</span></div><div class="skill-detail">Believable avatar-led demonstrations and UGC-style narratives, directed to feel human—not templated.</div><div class="skill"><span class="skill-num">03</span><strong class="skill-name">High-Retention Editing</strong><span class="skill-sub">HOOK → HOLD</span></div><div class="skill-detail">Pattern interrupts, texture, rhythm and captions that turn fast attention into a watchable story.</div><div class="skill"><span class="skill-num">04</span><strong class="skill-name">Content Automation</strong><span class="skill-sub">SYSTEM → SCALE</span></div><div class="skill-detail">A scalable production system that turns one sharp campaign idea into a library of useful creative.</div></div></section>
+    <section class="section system"><div class="section-label"><span>04 / THE CREATIVE ENGINE</span><span>CLICK A STEP</span></div><h2>High taste<br>meets high output.</h2><div class="system-grid"><div class="system-card"><b>01<br>Angle</b><p>Find the tension, desire or objection worth opening with.</p></div><div class="system-card"><b>02<br>Script</b><p>Build a human story around a single clear message.</p></div><div class="system-card"><b>03<br>Make</b><p>Direct AI assets, UGC avatars, voice and visuals into one world.</p></div><div class="system-card"><b>04<br>Multiply</b><p>Turn winning thinking into a repeatable content machine.</p></div></div></section>
+    <section class="closing" id="contact"><span class="pill">LET'S MAKE SOMETHING UNDULL</span><h2>Your next ad<br>should feel<br><span class="stroke">unskippable.</span></h2><a class="email magnetic" href="mailto:sanico872@gmail.com">sanico872@gmail.com ↗</a></section>
+  </main>
+  <footer class="footer"><span>SANIA FIRDOUS © 2026</span><span>AI CREATIVE DIRECTOR / PAKISTAN → WORLDWIDE</span><span>INSTAGRAM · LINKEDIN · WHATSAPP</span></footer>
+  <div class="modal" aria-hidden="true"><button aria-label="Close video">×</button><video controls playsinline></video></div>
+  <script>
+    const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+    const loader = $('.loader'), loadNum = $('#loadNum'), enterPortal = $('#enterPortal'), portalCue = $('#portalCue'); let n = 0;
+    const count = setInterval(()=>{ n += 8; loadNum.textContent = String(Math.min(n,100)).padStart(2,'0'); if(n >= 100){ clearInterval(count); loader.classList.add('ready'); portalCue.textContent='CLICK TO ENTER ↗'; }},42);
+    enterPortal.addEventListener('click',()=>{if(n>=100)loader.classList.add('done');});
+    const cursor = $('.cursor'); window.addEventListener('mousemove',e=>{ cursor.style.left=e.clientX+'px'; cursor.style.top=e.clientY+'px'; const x=(e.clientX/window.innerWidth-.5)*16, y=(e.clientY/window.innerHeight-.5)*-16; document.documentElement.style.setProperty('--orb-x',x+'deg'); document.documentElement.style.setProperty('--orb-y',y+'deg'); });
+    $$('a,.project,.system-card').forEach(el=>{el.addEventListener('mouseenter',()=>cursor.classList.add('big'));el.addEventListener('mouseleave',()=>cursor.classList.remove('big'));});
+    const progress = $('.scroll-line'); window.addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight; progress.style.width=(scrollY/max*100)+'%';},{passive:true});
+    const modal=$('.modal'), modalVideo=$('.modal video'); $$('.project').forEach(card=>card.addEventListener('click',()=>{modalVideo.src=card.dataset.video;modal.classList.add('open');modal.setAttribute('aria-hidden','false');modalVideo.play();}));
+    const creativeObserver = new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('revealed'); const video=entry.target.querySelector('video'); video.play().catch(()=>{});}}),{threshold:.18}); $$('.project').forEach(card=>creativeObserver.observe(card));
+    $$('.skill').forEach(item=>item.addEventListener('click',()=>item.classList.toggle('open'))); $$('.system-card').forEach(card=>card.addEventListener('click',()=>card.classList.toggle('active')));
+    function closeModal(){modalVideo.pause();modalVideo.removeAttribute('src');modal.classList.remove('open');modal.setAttribute('aria-hidden','true');} $('.modal button').addEventListener('click',closeModal); modal.addEventListener('click',e=>{if(e.target===modal)closeModal();}); document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+    $$('.magnetic').forEach(el=>el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect();el.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.13}px,${(e.clientY-r.top-r.height/2)*.13}px)`;})); $$('a.magnetic').forEach(el=>el.addEventListener('mouseleave',()=>el.style.transform=''));
+  </script>
+</body>
+</html>
